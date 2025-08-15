@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>CoolNothings — quirky products & random acts</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{
+      --bg:#0e0f12;--card:#171922;--muted:#242736;--text:#e9ecf1;--sub:#bac2cf;--accent:#6be3ff;--accent2:#aef359;--danger:#ff6b6b;
+    }
+    *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial,sans-serif;background:linear-gradient(180deg,#0b0c10,#10131a 20%,#0e0f12);color:var(--text)}
+    a{color:var(--accent);text-decoration:none} a:hover{opacity:.9}
+    .container{max-width:1100px;margin:0 auto;padding:24px}
+    .nav{position:sticky;top:0;background:rgba(14,15,18,.65);backdrop-filter:blur(10px);border-bottom:1px solid #1d2030;z-index:50}
+    .nav-inner{display:flex;align-items:center;gap:18px;justify-content:space-between;padding:14px 24px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.5px}
+    .pill{padding:8px 12px;border:1px solid #2a2e42;border-radius:999px;background:#141724;color:var(--text)}
+    .btn{padding:10px 14px;border-radius:12px;border:1px solid #2a2e42;background:#1a1d2b;color:var(--text);cursor:pointer}
+    .btn:hover{transform:translateY(-1px)}
+    .btn.primary{background:linear-gradient(90deg,#18bfff,#16ffe0);color:#081118;border:none}
+    .btn.ghost{background:#131524;border:1px solid #2a2e42}
+    .btn.danger{background:#2a0f12;border:1px solid #5a1c21;color:#ff9fa0}
+    .grid{display:grid;gap:18px}
+    .g-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .g-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .g-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+    @media(max-width:960px){.g-4,.g-3{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:640px){.g-4,.g-3,.g-2{grid-template-columns:1fr}}
+    .card{background:linear-gradient(180deg,#171a27,#141724);border:1px solid #252944;border-radius:16px;overflow:hidden}
+    .card:hover{border-color:#2f3550}
+    .card img{width:100%;height:220px;object-fit:cover;display:block}
+    .card-body{padding:14px 14px 16px}
+    .price{display:flex;align-items:center;gap:10px}
+    .price .old{color:#8590a3;text-decoration:line-through}
+    .badge{display:inline-flex;gap:8px;align-items:center;font-size:12px;color:#bcd3ff;border:1px solid #2b3250;background:#15182a;border-radius:999px;padding:6px 10px}
+    .muted{color:var(--sub)}
+    .hero{padding:48px 24px 18px;border-bottom:1px solid #1d2030;background:radial-gradient(1000px 400px at 10% 0%,#12223633,transparent),radial-gradient(1200px 500px at 120% -40%,#1a2b3033,transparent)}
+    .hero h1{font-size:38px;line-height:1.1;margin:0 0 8px}
+    .hero p{margin:0;color:#c9d3e3}
+    .section h2{margin:8px 0 12px}
+    .stack{display:flex;gap:10px;flex-wrap:wrap}
+    .row{display:flex;gap:12px;align-items:center}
+    .right{margin-left:auto}
+    .input, select, textarea{width:100%;padding:10px 12px;background:#0f1120;border:1px solid #2a2e42;border-radius:10px;color:var(--text)}
+    .mini{font-size:12px;color:#9eabc2}
+    .table{width:100%;border-collapse:collapse}
+    .table th,.table td{padding:10px;border-bottom:1px solid #22263a;text-align:left}
+    .footer{padding:40px 24px;color:#9fb0c6;border-top:1px solid #1d2030}
+    .tag{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#141724;border:1px solid #2a2e42;color:#bcd3ff;font-size:12px}
+    .highlight{background:linear-gradient(90deg,#1f2b4a,#162036);border:1px solid #2a3457;padding:10px 12px;border-radius:12px}
+    .empty{padding:18px;border:1px dashed #2a2e42;border-radius:12px;color:#9fb0c6;text-align:center}
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- React from CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+  <script>
+/** =========================
+ *  CONFIG
+ *  ========================= */
+const SITE = {
+  name: "CoolNothings",
+  email: "hello@coolnothings.com",
+  instagram: "coolnothings",
+  stripePaymentLinks: {
+    // Optional: paste your Stripe Payment Link URLs.
+    // Example: "cart": "https://buy.stripe.com/test_12345"
+    cart: "", // if empty, checkout runs in demo mode
+    act: ""   // one-off act funding link (amount prefilled in app)
+  },
+  adminPassword: "cool-admin-2025" // change this
+};
+
+// Real, license-friendly photos (Unsplash/Pexels)
+// Products are quirky, conversation-starting. Prices are sample retail.
+const PRODUCTS = [
+  {
+    id: "retro-tv-speaker",
+    name: "Retro TV Bluetooth Speaker",
+    price: 39.00,
+    oldPrice: 49.00,
+    img: "https://images.unsplash.com/photo-1511512578047-dfb367046420?q=80&w=1400&auto=format&fit=crop",
+    blurb: "Tiny speaker, big nostalgia. Watch your playlist like a mini show.",
+    tags: ["quirky","giftable","desk"]
+  },
+  {
+    id: "mushroom-lamp",
+    name: "Soft-Glow Mushroom Lamp",
+    price: 29.00,
+    oldPrice: 36.00,
+    img: "https://images.unsplash.com/photo-1616863493687-14f1a9f0fc6d?q=80&w=1400&auto=format&fit=crop",
+    blurb: "A cozy little shroom to keep nights whimsical and warm.",
+    tags: ["cozy","aesthetic","lighting"]
+  },
+  {
+    id: "galaxy-projector",
+    name: "Galaxy Room Projector",
+    price: 44.00,
+    oldPrice: 59.00,
+    img: "https://images.unsplash.com/photo-1515405295579-ba7b45403062?q=80&w=1400&auto=format&fit=crop",
+    blurb: "Turn ceilings into cosmos. Great for thinking big thoughts.",
+    tags: ["wow","lighting","kids"]
+  },
+  {
+    id: "leviplant",
+    name: "Levitating Planter (magnetic)",
+    price: 89.00,
+    oldPrice: 109.00,
+    img: "https://images.unsplash.com/photo-1581211224173-2f5e2b8e3b44?q=80&w=1400&auto=format&fit=crop",
+    blurb: "Plants that float. Because gravity is optional in good design.",
+    tags: ["design","plant","tech"]
+  },
+  {
+    id: "kinetic-gyroscope",
+    name: "Kinetic Desk Gyroscope",
+    price: 24.00,
+    oldPrice: 32.00,
+    img: "https://images.unsplash.com/photo-1518779578993-ec3579fee39f?q=80&w=1400&auto=format&fit=crop",
+    blurb: "Endlessly satisfying spin toy for restless genius energy.",
+    tags: ["desk","fidget","satisfying"]
+  },
+  {
+    id: "banana-duck",
+    name: "Banana Duck Garden Buddy",
+    price: 35.00,
+    oldPrice: 42.00,
+    img: "https://images.unsplash.com/photo-1560807707-8cc77767d783?q=80&w=1400&auto=format&fit=crop",
+    blurb: "Is it a banana? Is it a duck? It’s a conversation with feet.",
+    tags: ["outdoor","weird","giftable"]
+  },
+  {
+    id: "infinity-mirror",
+    name: "Infinity Illusion Mirror",
+    price: 59.00,
+    oldPrice: 69.00,
+    img: "https://images.unsplash.com/photo-1520975672280-1c7a1b7c8a57?q=80&w=1400&auto=format&fit=crop",
+    blurb: "A portal to forever. Also: a mirror. Multitasking.",
+    tags: ["lighting","wow","design"]
+  },
+  {
+    id: "floating-shelf",
+    name: "Invisible Floating Bookshelf",
+    price: 19.00,
+    oldPrice: 24.00,
+    img: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?q=80&w=1400&auto=format&fit=crop",
+    blurb: "Books that hover. Librarian-approved optical illusion.",
+    tags: ["home","books","clever"]
+  },
+  {
+    id: "wood-perpetual-calendar",
+    name: "Wooden Perpetual Calendar",
+    price: 27.00,
+    oldPrice: 34.00,
+    img: "https://images.unsplash.com/photo-1545235617-9465d2a55698?q=80&w=1400&auto=format&fit=crop",
+    blurb: "Spin to today, tomorrow, or your favorite date forever.",
+    tags: ["desk","analog","giftable"]
+  },
+  {
+    id: "mini-neon-heart",
+    name: "Mini Neon Heart Light",
+    price: 22.00,
+    oldPrice: 28.00,
+    img: "https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1400&auto=format&fit=crop",
+    blurb: "A little glow that says a lot. Perfect shelf companion.",
+    tags: ["lighting","cute","giftable"]
+  },
+  {
+    id: "terrarium",
+    name: "DIY Glass Terrarium Kit",
+    price: 26.00,
+    oldPrice: 33.00,
+    img: "https://images.unsplash.com/photo-1490535004195-099bc723fa1f?q=80&w=1400&auto=format&fit=crop",
+    blurb: "Build a tiny world. Add moss, wonder, repeat.",
+    tags: ["plant","kit","calming"]
+  },
+  {
+    id: "pixel-art-frame",
+    name: "Pixel Art LED Frame",
+    price: 69.00,
+    oldPrice: 84.00,
+    img: "https://images.unsplash.com/photo-1486946255434-2466348c2166?q=80&w=1400&auto=format&fit=crop",
+    blurb: "8-bit art that animates. Your desk just leveled up.",
+    tags: ["tech","desk","wow"]
+  }
+];
+
+// “Random Acts” menu: each creates a request the admin can fulfill and upload a video link later.
+const ACTS = [
+  { id:"tip-jar-5",  title:"Drop $5 in a random coffee shop tip jar", amount:5,  desc:"We’ll brighten a barista’s day. You get the video." },
+  { id:"flower-10", title:"Buy a flower and give it to a stranger",   amount:10, desc:"Wholesome chaos. Filmed and sent to you." },
+  { id:"donuts-15", title:"Donuts for the local fire station",         amount:15, desc:"A dozen thanks for first responders." },
+  { id:"thrift-20", title:"Gift a thrifted treasure to a passerby",    amount:20, desc:"Serendipity + storytelling, recorded for you." }
+];
+
+/** =========================
+ *  UTIL / STATE
+ *  ========================= */
+const h = React.createElement;
+const { useState, useMemo, useEffect, useReducer } = React;
+
+function useHashRoute(){
+  const [path,setPath] = useState(window.location.hash.replace("#","") || "/");
+  useEffect(()=>{
+    const onHash = ()=> setPath(window.location.hash.replace("#","") || "/");
+    window.addEventListener("hashchange", onHash);
+    return ()=> window.removeEventListener("hashchange", onHash);
+  },[]);
+  const push = (p)=>{ window.location.hash = p; };
+  return [path,push];
+}
+
+const Storage = {
+  get(key, fallback){ try{ return JSON.parse(localStorage.getItem(key)) ?? fallback }catch(e){ return fallback } },
+  set(key, val){ localStorage.setItem(key, JSON.stringify(val)) }
+};
+
+function money(n){ return `$${n.toFixed(2)}` }
+
+/** =========================
+ *  STORE (cart, orders, acts)
+ *  ========================= */
+function useStore(){
+  const [cart, setCart] = useState(()=>Storage.get("cn_cart", []));
+  const [orders, setOrders] = useState(()=>Storage.get("cn_orders", []));
+  const [actRequests, setActRequests] = useState(()=>Storage.get("cn_act_requests", []));
+  const [videoWall, setVideoWall] = useState(()=>Storage.get("cn_videos", []));
+
+  useEffect(()=>Storage.set("cn_cart", cart), [cart]);
+  useEffect(()=>Storage.set("cn_orders", orders), [orders]);
+  useEffect(()=>Storage.set("cn_act_requests", actRequests), [actRequests]);
+  useEffect(()=>Storage.set("cn_videos", videoWall), [videoWall]);
+
+  function addToCart(prod){
+    const exists = cart.find(i=>i.id===prod.id);
+    if(exists){
+      setCart(cart.map(i=> i.id===prod.id ? {...i, qty:i.qty+1} : i));
+    }else{
+      setCart([...cart, { ...prod, qty:1 }]);
+    }
+  }
+  function changeQty(id, delta){
+    setCart(cart.map(i=> i.id===id ? {...i, qty: Math.max(1, i.qty+delta)} : i));
+  }
+  function removeItem(id){ setCart(cart.filter(i=> i.id!==id)); }
+  function clearCart(){ setCart([]); }
+
+  function createOrder(payload){
+    const order = { id:"ORD-"+Math.random().toString(36).slice(2,10).toUpperCase(), createdAt:Date.now(), ...payload };
+    setOrders([order, ...orders]);
+    return order;
+  }
+
+  function createActRequest(act, donor){
+    const req = {
+      id: "ACT-"+Math.random().toString(36).slice(2,10).toUpperCase(),
+      actId: act.id, title: act.title, amount: act.amount,
+      donor, createdAt: Date.now(), status:"pending", videoUrl:""
+    };
+    setActRequests([req, ...actRequests]);
+    return req;
+  }
+
+  function adminCompleteAct(id, videoUrl){
+    setActRequests(actRequests.map(r=> r.id===id ? {...r, status:"completed", videoUrl} : r));
+    // also push to video wall
+    const done = actRequests.find(r=>r.id===id);
+    if(done){
+      const post = {
+        id: "VID-"+Math.random().toString(36).slice(2,10),
+        title: done.title,
+        caption: `Funded by ${done.donor.name} • ${money(done.amount)}`,
+        videoUrl, createdAt: Date.now()
+      };
+      setVideoWall([post, ...videoWall]);
+    }
+  }
+
+  function adminDeleteVideo(id){
+    setVideoWall(videoWall.filter(v=>v.id!==id));
+  }
+
+  return { cart, addToCart, changeQty, removeItem, clearCart,
+           orders, createOrder,
+           actRequests, createActRequest, adminCompleteAct,
+           videoWall, adminDeleteVideo };
+}
+
+/** =========================
+ *  UI BUILDING BLOCKS
+ *  ========================= */
+function Nav({cartCount}){
+  return h("div",{className:"nav"},
+    h("div",{className:"nav-inner container"},
+      h("div",{className:"brand"},
+        h("span",{className:"badge"}, "CoolNothings"),
+        h("span",{className:"mini"},"weird goods • random acts")
+      ),
+      h("div",{className:"stack"},
+        aBtn("#/","Home"),
+        aBtn("#/shop","Shop"),
+        aBtn("#/acts","Random Acts"),
+        aBtn("#/video-wall","Video Wall"),
+        aBtn("#/about","About"),
+        h("a",{href:"#/checkout",className:"pill"},"Cart ",h("span",{className:"mini"},"("+cartCount+")"))
+      )
+    )
+  );
+}
+function aBtn(href,label){ return h("a",{href, className:"btn ghost"},label) }
+function Section({title,sub,children,right}){
+  return h("div",{className:"section container",style:{padding:"18px 24px"}},
+    h("div",{className:"row"},
+      h("div",null,h("h2",null,title), sub && h("div",{className:"muted"},sub)),
+      right && h("div",{className:"right"}, right)
+    ),
+    h("div",null, children)
+  )
+}
+
+/** =========================
+ *  PAGES
+ *  ========================= */
+function Home({addToCart}){
+  return h("div",null,
+    h("div",{className:"hero"},
+      h("div",{className:"container"},
+        h("h1",null,"Cool nothings that speak volumes."),
+        h("p",null,"A curated cabinet of curiosities, plus tiny real-world missions you can fund. We send you video proof. Joy included.")
+      )
+    ),
+    Section({title:"Featured", sub:"Handpicked oddities to spark joy."},
+      null,
+      h("div",{className:"grid g-3"},
+        PRODUCTS.slice(0,6).map(p => h(ProductCard,{key:p.id, p, addToCart}))
+      )
+    ),
+    Section({title:"How the Random Acts work", sub:"You fund it. We do it. You get the video."},
+      h("div",{className:"stack"},
+        h("span",{className:"tag"},"1) Pick an act"),
+        h("span",{className:"tag"},"2) Add your name + email"),
+        h("span",{className:"tag"},"3) Pay"),
+        h("span",{className:"tag"},"4) Get your video proof")
+      ),
+      h("div",{className:"highlight", style:{marginTop:12}},
+        "Want to start one now? ",
+        h("a",{href:"#/acts"},"See the Random Acts menu →")
+      )
+    )
+  )
+}
+
+function ProductCard({p, addToCart}){
+  return h("div",{className:"card"},
+    h("img",{src:p.img, alt:p.name, loading:"lazy"}),
+    h("div",{className:"card-body"},
+      h("div",{className:"stack", style:{marginBottom:6}},
+        p.tags?.slice(0,3).map(t=> h("span",{key:t,className:"badge"}, t))
+      ),
+      h("div",{className:"row"},
+        h("div",null,h("strong",null,p.name), h("div",{className:"muted mini"}, p.blurb)),
+      ),
+      h("div",{className:"row", style:{marginTop:10}},
+        h("div",{className:"price"}, h("strong",null, money(p.price)), p.oldPrice && h("span",{className:"old mini"}, money(p.oldPrice))),
+        h("div",{className:"right"}, h("button",{className:"btn primary", onClick:()=>addToCart(p)},"Add to cart"))
+      )
+    )
+  )
+}
+
+function Shop({addToCart}){
+  const [q,setQ]=useState("");
+  const filtered = useMemo(()=>{
+    const s=q.trim().toLowerCase();
+    if(!s) return PRODUCTS;
+    return PRODUCTS.filter(p=> (p.name+" "+p.blurb+" "+(p.tags||[]).join(" ")).toLowerCase().includes(s));
+  },[q]);
+  return h("div",null,
+    Section({title:"Shop", sub:"Quirky, conversation-starting products."},
+      h("input",{className:"input",placeholder:"Search weird & wonderful…",value:q,onChange:e=>setQ(e.target.value)}),
+      h("div",{className:"grid g-3", style:{marginTop:16}},
+        filtered.map(p=> h(ProductCard,{key:p.id,p,addToCart}))
+      )
+    )
+  )
+}
+
+function Acts({store}){
+  const [donor, setDonor] = useState({name:"", email:"", note:""});
+  const [selected, setSelected] = useState(ACTS[0].id);
+  const [status, setStatus] = useState("");
+
+  const act = ACTS.find(a=>a.id===selected);
+  function start(){
+    if(!donor.name || !donor.email){ setStatus("Please add your name and email."); return; }
+    // create request locally
+    const req = store.createActRequest(act, donor);
+    // Payment: if Stripe Payment Link exists, redirect; else show success demo
+    if(SITE.stripePaymentLinks.act){
+      // pass metadata via localStorage (simple)
+      localStorage.setItem("cn_last_act_request", JSON.stringify(req));
+      window.location.href = SITE.stripePaymentLinks.act;
+    }else{
+      setStatus(`Created request ${req.id}. (Demo payment mode)`);
+    }
+  }
+
+  return h("div",null,
+    Section({title:"Random Acts", sub:"Fund a small mission. Receive video proof."},
+      null,
+      h("div",{className:"grid g-2"},
+        h("div",{className:"card"},
+          h("div",{className:"card-body"},
+            h("label",{className:"mini"},"Choose an act"),
+            h("select",{value:selected,onChange:e=>setSelected(e.target.value)},
+              ACTS.map(a=> h("option",{key:a.id,value:a.id}, `${a.title} — ${money(a.amount)}`))
+            ),
+            h("div",{style:{height:10}}),
+            h("label",{className:"mini"},"Your name"),
+            h("input",{className:"input",value:donor.name,onChange:e=>setDonor({...donor,name:e.target.value}),placeholder:"Jane Doe"}),
+            h("div",{style:{height:10}}),
+            h("label",{className:"mini"},"Email for your video"),
+            h("input",{className:"input",type:"email",value:donor.email,onChange:e=>setDonor({...donor,email:e.target.value}),placeholder:"jane@example.com"}),
+            h("div",{style:{height:10}}),
+            h("label",{className:"mini"},"Any notes?"),
+            h("textarea",{className:"input",rows:3,value:donor.note,onChange:e=>setDonor({...donor,note:e.target.value}),placeholder:"e.g., do this at a small, independent shop"}),
+            h("div",{style:{height:12}}),
+            h("button",{className:"btn primary",onClick:start}, `Fund ${money(act.amount)}`),
+            h("div",{style:{height:8}}),
+            status && h("div",{className:"mini"}, status),
+            !SITE.stripePaymentLinks.act && h("div",{className:"mini muted", style:{marginTop:8}},
+              "Demo mode is ON (add a Stripe Payment Link in SITE.stripePaymentLinks.act to accept real payments)."
+            )
+          )
+        ),
+        h("div",{className:"card"},
+          h("div",{className:"card-body"},
+            h("div",{className:"muted"},"What happens next?"),
+            h("ul",null,
+              h("li",null,"1) We do the act you funded, typically within a few days."),
+              h("li",null,"2) We email you a short video as proof, plus a thank-you note."),
+              h("li",null,"3) If you opt in, we post your act on the Video Wall.")
+            ),
+            h("div",{style:{height:12}}),
+            h("a",{href:"#/video-wall",className:"btn"},"See recent videos →")
+          )
+        )
+      )
+    )
+  )
+}
+
+function VideoWall({store}){
+  const vids = store.videoWall;
+  return h("div",null,
+    Section({title:"Video Wall", sub:"Recent random acts, recorded & shared."},
+      null,
+      vids.length===0
+        ? h("div",{className:"empty"},"No videos yet. Fund an act and be the first! ")
+        : h("div",{className:"grid g-3"},
+            vids.map(v=> h("div",{key:v.id,className:"card"},
+              h("div",{className:"card-body"},
+                h("div",{className:"mini muted"}, new Date(v.createdAt).toLocaleString()),
+                h("strong",null, v.title),
+                h("div",{className:"muted mini"}, v.caption),
+                v.videoUrl
+                  ? h("div",{style:{marginTop:8}}, h("a",{href:v.videoUrl, target:"_blank", rel:"noopener"},"Watch video →"))
+                  : h("div",{className:"mini",style:{marginTop:8}},"Video link coming soon")
+              )
+            ))
+          )
+    )
+  )
+}
+
+function About(){
+  return h("div",null,
+    Section({title:"About CoolNothings", sub:"We sell oddities. We fund small joys. We send you proof."},
+      null,
+      h("div",{className:"card"},
+        h("div",{className:"card-body"},
+          h("p",null,"CoolNothings is a little shop with a big heart. We curate weird, wonderful objects and run tiny missions in the real world—like tipping baristas, gifting flowers, or surprising first responders."),
+          h("p",null,"Why “nothings”? It’s a wink at sweet nothings. Small things, whispered into the world, that still mean something."),
+          h("p",{className:"mini muted"},"Photos via Unsplash/Pexels. Replace any images with your own product shots anytime.")
+        )
+      )
+    )
+  )
+}
+
+function Checkout({store}){
+  const [contact,setContact]=useState({name:"",email:"",address:""});
+  const subtotal = store.cart.reduce((s,i)=> s + i.price * i.qty, 0);
+  const shipping = subtotal>=60 || subtotal===0 ? 0 : 6.99;
+  const total = subtotal + shipping;
+
+  function pay(){
+    if(store.cart.length===0){ alert("Your cart is empty."); return; }
+    if(!contact.name || !contact.email){ alert("Please add name and email."); return; }
+    const order = store.createOrder({
+      items: store.cart,
+      contact,
+      subtotal, shipping, total,
+      status: SITE.stripePaymentLinks.cart ? "payment_pending" : "paid_demo"
+    });
+    if(SITE.stripePaymentLinks.cart){
+      localStorage.setItem("cn_last_order", JSON.stringify(order));
+      window.location.href = SITE.stripePaymentLinks.cart;
+    }else{
+      store.clearCart();
+      window.location.hash = "#/thank-you?order="+order.id;
+    }
+  }
+
+  return h("div",null,
+    Section({title:"Your Cart", sub:"Secure checkout. No fluff."},
+      null,
+      store.cart.length===0
+        ? h("div",{className:"empty"},"Cart is empty. ", h("a",{href:"#/shop"},"Browse products →"))
+        : h("div",{className:"grid g-2"},
+            h("div",{className:"card"},
+              h("div",{className:"card-body"},
+                h("table",{className:"table"},
+                  h("thead",null,h("tr",null,
+                    h("th",null,"Item"), h("th",null,"Qty"), h("th",null,"Price"), h("th",null,"")
+                  )),
+                  h("tbody",null,
+                    store.cart.map(i=> h("tr",{key:i.id},
+                      h("td",null, i.name),
+                      h("td",null,
+                        h("div",{className:"row"},
+                          h("button",{className:"btn",onClick:()=>store.changeQty(i.id,-1)},"-"),
+                          h("span",{style:{padding:"0 10px"}}, i.qty),
+                          h("button",{className:"btn",onClick:()=>store.changeQty(i.id,1)},"+")
+                        )
+                      ),
+                      h("td",null, money(i.price*i.qty)),
+                      h("td",null, h("button",{className:"btn danger",onClick:()=>store.removeItem(i.id)},"Remove"))
+                    ))
+                  )
+                ),
+                h("div",{className:"row", style:{marginTop:14}},
+                  h("div",null, h("div",{className:"mini"},"Subtotal"), h("strong",null, money(subtotal))),
+                  h("div",{className:"right"}, h("div",{className:"mini"},"Shipping"), h("strong",null, shipping===0 ? "Free" : money(shipping)))
+                ),
+                h("div",{className:"row", style:{marginTop:6}},
+                  h("div",{className:"mini"},"Total"),
+                  h("div",{className:"right"}, h("strong",null, money(total)))
+                )
+              )
+            ),
+            h("div",{className:"card"},
+              h("div",{className:"card-body"},
+                h("div",{className:"muted mini"},"Contact info"),
+                h("input",{className:"input",placeholder:"Full name", value:contact.name,onChange:e=>setContact({...contact,name:e.target.value})}),
+                h("div",{style:{height:8}}),
+                h("input",{className:"input",type:"email",placeholder:"Email for receipt", value:contact.email,onChange:e=>setContact({...contact,email:e.target.value})}),
+                h("div",{style:{height:8}}),
+                h("textarea",{className:"input",rows:3,placeholder:"Shipping address (only needed for shippable items)",value:contact.address,onChange:e=>setContact({...contact,address:e.target.value})}),
+                h("div",{style:{height:12}}),
+                h("button",{className:"btn primary",onClick:pay}, SITE.stripePaymentLinks.cart ? "Pay with Stripe" : "Mark as Paid (demo)")
+              )
+            )
+          )
+    ),
+    Section({title:"Add a little extra?", sub:"Top off your order with a Random Act."},
+      null,
+      h("div",{className:"grid g-4"},
+        ACTS.map(a=> h("div",{key:a.id,className:"card"},
+          h("div",{className:"card-body"},
+            h("div",{className:"mini muted"}, a.title),
+            h("div",{style:{height:8}}),
+            h("a",{href:"#/acts",className:"btn"}, `Fund ${money(a.amount)}`)
+          )
+        ))
+      )
+    )
+  )
+}
+
+function ThankYou(){
+  const params = new URLSearchParams((window.location.hash.split("?")[1]||""));
+  const orderId = params.get("order");
+  return h("div",null,
+    Section({title:"Thank you!", sub:"We’re on it. A confirmation is headed to your email."},
+      null,
+      h("div",{className:"card"},
+        h("div",{className:"card-body"},
+          h("p",null,"Your order has been received."),
+          orderId && h("p",null, h("strong",null,"Order ID: "), orderId),
+          h("a",{href:"#/"},"Back to home →")
+        )
+      )
+    )
+  )
+}
+
+function Admin({store}){
+  const [pwd,setPwd]=useState("");
+  const ok = pwd===SITE.adminPassword;
+  const [videoUrl,setVideoUrl]=useState("");
+
+  return h("div",null,
+    Section({title:"Admin", sub:"Mark acts complete, attach video links, curate Video Wall."},
+      null,
+      !ok ? h("div",{className:"card"},
+        h("div",{className:"card-body"},
+          h("div",{className:"mini muted"},"Enter admin password"),
+          h("input",{className:"input",type:"password",value:pwd,onChange:e=>setPwd(e.target.value),placeholder:"Password"}),
+          h("div",{style:{height:8}}),
+          h("div",{className:"mini"},"Tip: change SITE.adminPassword in the source code.")
+        )
+      ) : h("div",{className:"grid g-2"},
+        h("div",{className:"card"},
+          h("div",{className:"card-body"},
+            h("h3",null,"Pending Act Requests"),
+            store.actRequests.filter(r=>r.status!=="completed").length===0
+              ? h("div",{className:"empty"},"No pending requests.")
+              : h("div",{className:"stack"},
+                  store.actRequests.filter(r=>r.status!=="completed").map(r=> h("div",{key:r.id,className:"highlight"},
+                    h("div",{className:"row"},
+                      h("strong",null, r.title),
+                      h("span",{className:"right mini muted"}, new Date(r.createdAt).toLocaleString())
+                    ),
+                    h("div",{className:"mini muted"}, `${r.donor.name} • ${r.donor.email} • ${money(r.amount)}`),
+                    r.donor.note && h("div",{className:"mini"}, "Note: ", r.donor.note),
+                    h("div",{className:"row", style:{marginTop:8}},
+                      h("input",{className:"input",placeholder:"Video URL (YouTube, Drive, etc.)", value:videoUrl,onChange:e=>setVideoUrl(e.target.value)}),
+                      h("button",{className:"btn primary right",onClick:()=>{ if(!videoUrl){alert("Add video URL"); return;} store.adminCompleteAct(r.id, videoUrl); setVideoUrl(""); } },"Mark completed")
+                    )
+                  ))
+                )
+          )
+        ),
+        h("div",{className:"card"},
+          h("div",{className:"card-body"},
+            h("h3",null,"Video Wall"),
+            store.videoWall.length===0
+              ? h("div",{className:"empty"},"No videos yet.")
+              : h("div",{className:"stack"},
+                  store.videoWall.map(v=> h("div",{key:v.id,className:"row"},
+                    h("div",null, h("strong",null,v.title), h("div",{className:"mini muted"}, v.caption)),
+                    h("a",{href:v.videoUrl,target:"_blank",className:"btn"},"Open"),
+                    h("button",{className:"btn danger",onClick:()=>store.adminDeleteVideo(v.id)},"Delete")
+                  ))
+                )
+          )
+        )
+      )
+    )
+  )
+}
+
+/** =========================
+ *  APP
+ *  ========================= */
+function App(){
+  const store = useStore();
+  const [route, push] = useHashRoute();
+  useEffect(()=>{ if(route==="/") document.title="CoolNothings — quirky products & random acts" },[route]);
+
+  function renderRoute(){
+    if(route.startsWith("/shop")) return h(Shop,{addToCart:store.addToCart});
+    if(route.startsWith("/acts")) return h(Acts,{store});
+    if(route.startsWith("/video-wall")) return h(VideoWall,{store});
+    if(route.startsWith("/about")) return h(About);
+    if(route.startsWith("/checkout")) return h(Checkout,{store});
+    if(route.startsWith("/thank-you")) return h(ThankYou);
+    if(route.startsWith("/admin")) return h(Admin,{store});
+    return h(Home,{addToCart:store.addToCart});
+  }
+
+  return h("div",null,
+    h(Nav,{cartCount: store.cart.reduce((s,i)=>s+i.qty,0) }),
+    renderRoute(),
+    h("div",{className:"footer"},
+      h("div",{className:"container"},
+        h("div",{className:"row"},
+          h("div",null,
+            h("div",{className:"mini"},"© "+new Date().getFullYear()+" "+SITE.name),
+            h("div",{className:"mini"},"Made with curiosity. Photos via Unsplash/Pexels.")
+          ),
+          h("div",{className:"right"}, h("a",{href:"#/admin", className:"mini"},"Admin"))
+        )
+      )
+    )
+  )
+}
+
+ReactDOM.createRoot(document.getElementById("app")).render(h(App));
+  </script>
+</body>
+</html>
